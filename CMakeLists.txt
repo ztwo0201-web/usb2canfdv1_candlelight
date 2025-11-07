@@ -80,6 +80,9 @@ set(
 	src/main.c
 	src/interrupts.c
 
+	src/bootloader.c    # <-- 이 줄 추가
+	src/perf_counter.c  # <-- 이 줄 추가
+
 	${CMAKE_CURRENT_BINARY_DIR}/version.h
 )
 
@@ -195,12 +198,12 @@ populate_ldscript(CPU_FAMILY STM32F407XE
 )
 
 populate_ldscript(CPU_FAMILY STM32G0B1XK
-	FLASH_START 0x08000000
-	FLASH_SIZE 512k
-	RAM_START 0x20000000
-	RAM_SIZE 144k
-	STACK_SIZE 2k
-	HEAP_SIZE 1k
+    FLASH_START 0x08006800  # <-- 수정 (애플리케이션 시작 주소)
+    FLASH_SIZE 49k       # <-- 수정 (애플리케이션 최대 크기)
+    RAM_START 0x20000000
+    RAM_SIZE 144k
+    STACK_SIZE 2k
+    HEAP_SIZE 1k
 )
 
 populate_ldscript(CPU_FAMILY STM32G431X8
