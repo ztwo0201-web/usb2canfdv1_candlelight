@@ -44,17 +44,17 @@ THE SOFTWARE.
 #define LEDRX_GPIO_Port	  GPIOA
 #define LEDRX_Pin		  GPIO_PIN_0
 #define LEDRX_Mode		  GPIO_MODE_OUTPUT_PP
-#define LEDRX_Active_High 1
+#define LEDRX_Active_High 0
 
 #define LEDTX_GPIO_Port	  GPIOA
 #define LEDTX_Pin		  GPIO_PIN_1
 #define LEDTX_Mode		  GPIO_MODE_OUTPUT_PP
-#define LEDTX_Active_High 1
+#define LEDTX_Active_High 0
 
 #define LEDREADY_GPIO_Port	  GPIOA
 #define LEDREADY_Pin		  GPIO_PIN_2
 #define LEDREADY_Mode		  GPIO_MODE_OUTPUT_PP
-#define LEDREADY_Active_High 1
+#define LEDREADY_Active_High 0
 
 static void candlelightfd_setup(USBD_GS_CAN_HandleTypeDef *hcan)
 {
@@ -98,10 +98,11 @@ static void candlelightfd_setup(USBD_GS_CAN_HandleTypeDef *hcan)
 	HAL_RCCEx_PeriphCLKConfig(&PeriphClkInit);
 	__HAL_RCC_FDCAN_CLK_ENABLE();
 	/* FDCAN1_RX, FDCAN1_TX */
-	GPIO_InitStruct.Pin = GPIO_PIN_8|GPIO_PIN_9;
+	GPIO_InitStruct.Pin = GPIO_PIN_9|GPIO_PIN_8;
 	GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+	//GPIO_InitStruct.Mode = GPIO_MODE_ANALOG;
 	GPIO_InitStruct.Pull = GPIO_NOPULL;
-	GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+	GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
 	GPIO_InitStruct.Alternate = GPIO_AF3_FDCAN1;
 	HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
 }

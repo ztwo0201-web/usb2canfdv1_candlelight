@@ -18,8 +18,9 @@ __RAM_SIZE = @LDV_RAM_SIZE@;
 
 MEMORY
 {
-  FLASH (rx)  : ORIGIN = @LDV_FLASH_START@, LENGTH = __FLASH_SIZE
-  RAM   (rw) : ORIGIN = @LDV_RAM_START@, LENGTH = __RAM_SIZE
+  NOINIT_RAM (rwx) : ORIGIN = @LDV_RAM_START@, LENGTH = 0x08
+  FLASH (rx)      : ORIGIN = @LDV_FLASH_START@, LENGTH = @LDV_FLASH_SIZE@
+  RAM (xrw)       : ORIGIN = @LDV_RAM_START@ + 0x08, LENGTH = @LDV_RAM_SIZE@ - 0x08
 }
 
 ENTRY(Reset_Handler)
@@ -108,6 +109,13 @@ SECTIONS
   } >FLASH
 
   __etext = ALIGN (4);
+
+  .noinit_ram (NOLOAD):
+  {
+    . = ALIGN(4);
+    *(.noinit_ram)
+    . = ALIGN(4);
+  } >NOINIT_RAM
 
   .data : AT (__etext)
   {

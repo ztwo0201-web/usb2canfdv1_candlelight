@@ -45,6 +45,7 @@ THE SOFTWARE.
 #include "usbd_desc.h"
 #include "usbd_gs_can.h"
 #include "util.h"
+#include "bootloader.h"
 
 static USBD_GS_CAN_HandleTypeDef hGS_CAN;
 static USBD_HandleTypeDef hUSB = {0};
@@ -71,6 +72,7 @@ static void DisableUSBSOFInterrupt(USBD_HandleTypeDef *pdev)
 
 int main(void)
 {
+	bootloader_init();
 	HAL_Init();
 	device_sysclock_config();
 
@@ -116,6 +118,11 @@ int main(void)
 	USBD_Start(&hUSB);
 	DisableUSBSOFInterrupt(&hUSB);
 
+	// Set LED mode to normal after initialization
+    for (unsigned int i = 0; i < ARRAY_SIZE(hGS_CAN.channels); i++) {
+        led_set_mode(&hGS_CAN.channels[i].leds, LED_MODE_NORMAL);
+    }
+
 	while (1) {
 		USBD_GS_CAN_SendReceiveFromHost(&hUSB);
 
@@ -131,6 +138,12 @@ int main(void)
 
 		if (USBD_GS_CAN_DfuDetachRequested(&hUSB)) {
 			dfu_run_bootloader();
+		}
+		
+		if (HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_13) == GPIO_PIN_RESET)
+		{
+			// 핀이 Low 상태(GND에 연결됨)이면, 업데이트 모드로 진입합니다.
+			bootloader_enter_update_mode();
 		}
 	}
 }
